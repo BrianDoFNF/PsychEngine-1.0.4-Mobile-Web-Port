@@ -1,0 +1,55 @@
+name: Web (HTML5)
+
+# Compila a versão web e publica no GitHub Pages.
+# Uso: envie este projeto (com a pasta assets/) para um repositório no GitHub,
+# vá em Settings > Pages > Source: "GitHub Actions" e rode este workflow em Actions > Web (HTML5) > Run workflow.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  HAXE_VERSION: 4.3.6
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Install Libraries
+        run: sh ./setup/unix.sh
+
+      - name: Compile
+        run: haxelib run lime build html5 -final
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: export/web/html5/bin
+
+      - name: Upload build as artifact (zip)
+        uses: actions/upload-artifact@main
+        with:
+          name: webBuild
+          path: export/web/html5/bin/*
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
