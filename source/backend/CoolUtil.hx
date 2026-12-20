@@ -162,7 +162,8 @@ class CoolUtil
 			Sys.command(command, [folder]);
 			trace('$command $folder');
 		#else
-			FlxG.error("Platform is not supported for CoolUtil.openFolder");
+			// FlxG.error() doesn't exist in this Flixel version; browsers can't open folders anyway
+			FlxG.log.error("Platform is not supported for CoolUtil.openFolder");
 		#end
 	}
 
