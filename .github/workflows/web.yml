@@ -20,6 +20,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@main
 
+      # O ZIP do código não inclui assets/ nem art/ (são grandes). Se o seu repositório não os
+      # tiver, eles são baixados do repositório original durante o build.
+      - name: Fetch assets from the original repository
+        uses: actions/checkout@main
+        with:
+          repository: kittycathy233/FNF-PsychEngine-Mobile-1.0.4-Archive
+          path: upstream
+          sparse-checkout: |
+            assets
+            art
+
+      - name: Copy assets and icons (without overwriting your files)
+        run: |
+          mkdir -p assets art
+          cp -rn upstream/assets/. assets/
+          cp -rn upstream/art/. art/
+          ls assets
+
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
